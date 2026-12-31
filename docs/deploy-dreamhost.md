@@ -16,13 +16,14 @@ sample app, not Leveler Ops. The only remaining step is replacing that sample pr
 with the build. `app.levelerops.com` no longer resolves.
 
 **Fastest path:** a ready-to-run build is published to Lovable's Files as
-`leveler-ops-dreamhost.zip`. Unzip it, upload the `.output` folder, and skip straight
-to step 3.
+`leveler-ops-dreamhost-v2.zip`. Unzip it and upload the `output` folder it contains —
+that name has no leading dot, so your computer never hides it — then skip straight to
+step 3.
 
 ## 1. Build
 
-Skip this step if you downloaded `leveler-ops-dreamhost.zip` — it already contains
-the finished `.output/` folder.
+Skip this step if you downloaded `leveler-ops-dreamhost-v2.zip` — it already contains
+the finished `output/` folder.
 
 Use Node.js 22 or 24. On your own computer (or on the server), from the project folder:
 
@@ -33,6 +34,9 @@ bun run build:node
 
 This writes a self-contained folder, `.output/` (about 3 MB). It includes everything
 the server needs; `node_modules` and the source are not required at runtime.
+
+Rename it to `output/` before uploading. A name starting with a dot is hidden by
+Finder and File Explorer, which makes the folder look like it is missing.
 
 Check it locally before uploading:
 
@@ -45,10 +49,10 @@ hosting and ignores the Node setting.
 
 ## 2. Upload
 
-Copy `.output/` to the server, for example to `~/levelerops/.output`:
+Copy the `output/` folder to the server, for example to `~/levelerops/output`:
 
 ```sh
-rsync -az --delete .output/ USER@SERVER:levelerops/.output/
+rsync -az --delete output/ USER@SERVER:levelerops/output/
 ```
 
 ## 3. Run it — VPS created with the Node.js option (PM2 + nginx)
@@ -70,7 +74,7 @@ Leveler Ops process and replace the sample process below.
    pm2 delete sample
    cd ~/levelerops
    PORT=3000 HOST=0.0.0.0 NODE_ENV=production \
-     pm2 start .output/server/index.mjs --name levelerops
+     pm2 start output/server/index.mjs --name levelerops
    pm2 save
    pm2 status
    ```
@@ -132,7 +136,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/home/USER/levelerops
-ExecStart=/home/USER/.nvm/versions/node/v24.X.Y/bin/node .output/server/index.mjs
+ExecStart=/home/USER/.nvm/versions/node/v24.X.Y/bin/node output/server/index.mjs
 Environment=NODE_ENV=production
 Environment=HOST=0.0.0.0
 Environment=PORT=8080
@@ -164,7 +168,7 @@ state here and Lovable keeps looking for its own records.
 
 ## 6. Updating
 
-Pull the latest code from Git, run `bun run build:node`, upload `.output/` again, and
+Pull the latest code from Git, run `bun run build:node`, upload `output/` again, and
 `pm2 restart levelerops`.
 
 ## Notes
