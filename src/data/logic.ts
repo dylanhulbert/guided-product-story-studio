@@ -24,6 +24,13 @@ export const teamName = (d: AppData, id: ID | null) => byId(d.teams, id)?.name ?
 export const periodName = (d: AppData, id: ID | null) => byId(d.periods, id)?.name ?? "—";
 export const tacticTitle = (d: AppData, id: ID | null) => byId(d.tactics, id)?.title ?? "—";
 
+/** The first leadership user, then every team lead: the seats the app can be viewed from. */
+export const personas = (d: AppData) => {
+  const lead = d.users.find((u) => u.role === "leadership");
+  return d.users.filter((u) => u.role === "team_lead" || u.id === lead?.id);
+};
+export const currentPeriodId = (d: AppData): ID => (d.periods.find((p) => p.state === "current") ?? d.periods[0])?.id ?? "";
+
 export const sortedTactics = (d: AppData) => [...d.tactics].sort((a, b) => a.rank - b.rank);
 export const sortedObjectives = (d: AppData, includeArchived = false) =>
   d.objectives

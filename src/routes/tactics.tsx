@@ -17,7 +17,7 @@ import type { AppData, Tactic } from "@/data/types";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/tactics")({
-  head: () => pageHead("Tactics", "The ranked approaches Meridian Global believes will achieve its strategic objectives."),
+  head: () => pageHead("Tactics", "The ranked approaches the organization believes will achieve its strategic objectives."),
   component: Tactics,
 });
 

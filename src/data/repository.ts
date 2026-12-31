@@ -3,37 +3,42 @@
 import { createSeed, DATA_VERSION } from "./seed";
 import type { AppData } from "./types";
 
+/** "example" is the sample organization; "own" is the organization a person sets up themselves. */
+export type WorkspaceId = "example" | "own";
+
 export interface Repository {
-  load(): AppData;
-  save(data: AppData): void;
-  reset(): AppData;
+  /** The example always loads (from its starting state if never changed); "own" is null until created. */
+  load(workspace: WorkspaceId): AppData | null;
+  save(workspace: WorkspaceId, data: AppData): void;
+  /** Restores the example organization to its starting state. */
+  resetExample(): AppData;
 }
 
-const KEY = "leveler-ops:data:v1";
+const key = (workspace: WorkspaceId) => `leveler-ops:data:v${DATA_VERSION}:${workspace}`;
 
 export const localRepository: Repository = {
-  load() {
+  load(workspace) {
     try {
-      const raw = window.localStorage.getItem(KEY);
+      const raw = window.localStorage.getItem(key(workspace));
       if (raw) {
         const parsed = JSON.parse(raw) as AppData;
         if (parsed.version === DATA_VERSION) return parsed;
       }
     } catch {
-      // Unreadable storage falls back to the sample organization.
+      // Unreadable storage falls back to the starting state.
     }
-    return createSeed();
+    return workspace === "example" ? createSeed() : null;
   },
-  save(data) {
+  save(workspace, data) {
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(data));
+      window.localStorage.setItem(key(workspace), JSON.stringify(data));
     } catch {
       // Storage can be full or blocked; the session keeps working in memory.
     }
   },
-  reset() {
+  resetExample() {
     const seed = createSeed();
-    this.save(seed);
+    this.save("example", seed);
     return seed;
   },
 };

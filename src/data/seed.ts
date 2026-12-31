@@ -8,7 +8,7 @@ import type {
   WorkStatus,
 } from "./types";
 
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 export const DEMO_TACTIC_TITLE = "AI-Powered Customer Support";
 
 const Q1 = "p_q1_27";
@@ -87,15 +87,15 @@ export function createSeed(): AppData {
     },
     tm_eng: {
       operational: 40,
-      obligations: "Production support, defect fixes, security patching, regulatory changes",
+      obligations: "Production support, defect fixes, security patching, mandatory changes",
     },
     tm_da: {
       operational: 35,
-      obligations: "Monthly reporting, regulatory data requests, model maintenance",
+      obligations: "Monthly reporting, ad hoc data requests, model maintenance",
     },
     tm_ops: {
       operational: 55,
-      obligations: "Order fulfilment, billing runs, service desk, vendor management",
+      obligations: "Day-to-day service delivery, billing, service desk, supplier management",
     },
     tm_plat: {
       operational: 35,
@@ -107,10 +107,11 @@ export function createSeed(): AppData {
     version: DATA_VERSION,
     organizations: [
       {
-        id: "org_meridian",
-        name: "Meridian Global",
+        id: "org_example",
+        name: "Example organization",
         vision:
-          "Be the logistics partner customers trust most, by making every interaction effortless and every operation dependable.",
+          "Be the organization customers trust most, by making every interaction effortless and every operation dependable.",
+        example: true,
       },
     ],
     users: [
@@ -132,21 +133,21 @@ export function createSeed(): AppData {
     objectives: [
       {
         id: "o1",
-        orgId: "org_meridian",
+        orgId: "org_example",
         title: "Improve the customer experience",
-        description: "Make it faster and easier for customers to start, manage and resolve their business with Meridian.",
+        description: "Make it faster and easier for customers to start, manage and resolve their business with us.",
         intent: "Customers stay and grow with us when routine interactions take no effort. We compete on ease, not price.",
         leaderId: "u_david",
         periodId: Q1,
         priority: "High",
-        expectedOutcome: "Higher satisfaction and faster onboarding lead to better retention of mid-market accounts.",
+        expectedOutcome: "Higher satisfaction and faster onboarding lead to better customer retention.",
         status: "At Risk",
         order: 1,
         archived: false,
       },
       {
         id: "o2",
-        orgId: "org_meridian",
+        orgId: "org_example",
         title: "Increase operational efficiency",
         description: "Lower the cost and variability of delivering core services.",
         intent: "Free capacity from avoidable work so teams can invest in improvement instead of firefighting.",
@@ -160,7 +161,7 @@ export function createSeed(): AppData {
       },
       {
         id: "o3",
-        orgId: "org_meridian",
+        orgId: "org_example",
         title: "Modernize the technology foundation",
         description: "Replace ageing systems and practices that slow down every change.",
         intent: "A simpler, well-integrated estate lets us deliver customer and operational improvements in weeks, not quarters.",
@@ -245,7 +246,7 @@ export function createSeed(): AppData {
       { id: "tm_cx", name: "Customer Experience", leaderId: "u_sofia", description: "Designs and runs customer journeys, service standards and customer research." },
       { id: "tm_eng", name: "Engineering", leaderId: "u_marcus", description: "Builds and maintains customer-facing and core business applications." },
       { id: "tm_da", name: "Data & Analytics", leaderId: "u_hannah", description: "Owns data platforms, reporting and analytical models." },
-      { id: "tm_ops", name: "Operations", leaderId: "u_tomas", description: "Runs fulfilment, billing and service operations." },
+      { id: "tm_ops", name: "Operations", leaderId: "u_tomas", description: "Runs day-to-day service delivery, billing and the service desk." },
       { id: "tm_plat", name: "Platform Engineering", leaderId: "u_aisha", description: "Provides infrastructure, integration and delivery platforms." },
     ],
     teamCapacities: ["p_q4_26", "p_q1_27", "p_q2_27", "p_q3_27"].flatMap((periodId) =>
@@ -277,7 +278,7 @@ export function createSeed(): AppData {
       }),
       commitment("c12", "t6", "tm_plat", 10, "Decommission legacy hosting and data stores."),
       commitment("c13", "t7", "tm_da", 20, "Establish master data ownership and automated quality rules."),
-      commitment("c14", "t7", "tm_ops", 10, "Assign data stewards in fulfilment and billing operations.", "In Negotiation", "Escalated", {
+      commitment("c14", "t7", "tm_ops", 10, "Assign data stewards in service delivery and billing.", "In Negotiation", "Escalated", {
         risks: "Stewardship time competes with billing run support.",
       }),
       commitment("c15", "t7", "tm_plat", 5, "Add automated data validation to integration pipelines.", "Proposed", "Pending"),
@@ -294,7 +295,7 @@ export function createSeed(): AppData {
     ],
     messages: [
       { id: "msg1", commitmentId: "c14", authorId: "u_elena", kind: "proposal", createdAt: "2026-12-08T10:00:00.000Z",
-        body: "Asking Operations for 10% to place data stewards in fulfilment and billing. Without stewards the quality rules will not hold." },
+        body: "Asking Operations for 10% to place data stewards in service delivery and billing. Without stewards the quality rules will not hold." },
       { id: "msg2", commitmentId: "c14", authorId: "u_tomas", kind: "escalate", createdAt: "2026-12-10T15:30:00.000Z",
         body: "We support the intent, but we have 5% left this quarter. We can do 5% now, or the full 10% from Q2. Requesting a prioritization decision." },
       { id: "msg3", commitmentId: "c15", authorId: "u_elena", kind: "proposal", createdAt: "2026-12-11T09:00:00.000Z",
@@ -318,7 +319,7 @@ export function createSeed(): AppData {
       work("w15", "c8", "Migrate CRM–billing interfaces", "Nadia Haddad", "2027-03-19", "Backlog", "Six interfaces running on the new layer"),
       work("w16", "c9", "Operations performance dashboard v1", "Oliver Grant", "2027-03-12", "Backlog", "Daily flow and backlog dashboard"),
       work("w17", "c10", "Define operational KPI set", "Ines Moreau", "2027-01-29", "In Progress", "Agreed KPI definitions and owners"),
-      work("w18", "c11", "Migrate users off legacy order entry", "Mei Tanaka", "2027-03-05", "Blocked", "All users on the core order platform"),
+      work("w18", "c11", "Migrate users off legacy request entry", "Mei Tanaka", "2027-03-05", "Blocked", "All users on the core request platform"),
       work("w19", "c11", "Retire legacy reporting server", "Jonas Lindqvist", "2027-03-26", "Backlog", "Reporting server switched off"),
       work("w20", "c12", "Decommission legacy hosting cluster", "Nadia Haddad", "2027-03-26", "Backlog", "Cluster powered down and contract ended"),
       work("w21", "c13", "Customer master data quality rules", "Oliver Grant", "2027-02-26", "In Progress", "Automated rules for 20 critical fields"),
@@ -377,7 +378,7 @@ export function createSeed(): AppData {
       {
         id: "d3",
         title: "Do not start predictive maintenance this year",
-        description: "Operations proposed a predictive maintenance tactic for warehouse equipment.",
+        description: "Operations proposed a predictive maintenance tactic for critical equipment.",
         kind: "new_tactic",
         trigger: "New tactic proposed by Operations",
         ownerId: "u_elena",
@@ -416,7 +417,7 @@ export function createSeed(): AppData {
     scenarios: [
       { id: "s1", decisionId: "d1", name: "Resequence and rebalance Platform Engineering", description: "Move the integration platform to #4 and shift 10% of Platform Engineering capacity to it.", proposedById: "u_aisha", resolutions: [] },
       { id: "s2", decisionId: "d2", name: "Reduce standards scope", description: "Halve the Engineering allocation to standards work and move it to the portal.", proposedById: "u_marcus", resolutions: [] },
-      { id: "s3", decisionId: "d4", name: "Start with 5% this quarter", description: "Stewards cover billing data only this quarter. Fulfilment follows later.", proposedById: "u_tomas",
+      { id: "s3", decisionId: "d4", name: "Start with 5% this quarter", description: "Stewards cover billing data only this quarter. Service delivery follows later.", proposedById: "u_tomas",
         resolutions: [{ type: "setAllocation", commitmentId: "c14", allocation: 5 }] },
       { id: "s4", decisionId: "d4", name: "Move the full commitment to Q2 2027", description: "Keep the full 10% but start once the onboarding automation work is complete.", proposedById: "u_tomas",
         resolutions: [{ type: "moveCommitment", commitmentId: "c14", toPeriodId: "p_q2_27" }] },
@@ -430,5 +431,44 @@ export function createSeed(): AppData {
         notes: "Onboarding time is improving but slower than planned. Incident reduction is at risk because the billing batch fix is blocked on the integration platform. Agreed to keep the integration platform at #4 and revisit legacy consolidation in January.",
       },
     ],
+  };
+}
+
+/** An empty organization for someone starting their own plan: one leadership user and four quarters, nothing else. */
+export function createBlank(input: { organization: string; person: string; title: string }, today: Date): AppData {
+  const periods = [0, 1, 2, 3].map((offset) => {
+    const first = new Date(Date.UTC(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3 + offset * 3, 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 3, 0));
+    const quarter = first.getUTCMonth() / 3 + 1;
+    const year = first.getUTCFullYear();
+    return {
+      id: `p_q${quarter}_${year}`,
+      name: `Q${quarter} ${year}`,
+      start: first.toISOString().slice(0, 10),
+      end: last.toISOString().slice(0, 10),
+      state: offset === 0 ? ("current" as const) : ("future" as const),
+    };
+  });
+  return {
+    version: DATA_VERSION,
+    organizations: [{ id: "org_own", name: input.organization, vision: "", example: false }],
+    users: [{ id: "u_owner", name: input.person, title: input.title, role: "leadership", teamId: null }],
+    periods,
+    objectives: [],
+    measures: [],
+    observations: [],
+    tactics: [],
+    objectiveTactics: [],
+    tacticMeasures: [],
+    teams: [],
+    teamCapacities: [],
+    capacityExceptions: [],
+    commitments: [],
+    dependencies: [],
+    messages: [],
+    workItems: [],
+    decisions: [],
+    scenarios: [],
+    reviews: [],
   };
 }

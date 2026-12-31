@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { AllocationDialog, CapacityDialog } from "@/components/app/forms";
+import { AllocationDialog, CapacityDialog, TeamDialog } from "@/components/app/forms";
 import { CapacityBar, CapacityLabel, CapacityLegend, Empty, Open, PageHeader, Panel, Section, Status, Tag } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { byId, capacity, capacityLevel, periodName, tacticTitle, teamName, userName } from "@/data/logic";
@@ -23,7 +23,7 @@ function Teams() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const go = useNavigate();
-  const [dialog, setDialog] = useState<"capacity" | Commitment | null>(null);
+  const [dialog, setDialog] = useState<"capacity" | "team" | Commitment | null>(null);
   const selectedId = search.team ?? myTeam ?? null;
   const team = byId(d.teams, selectedId);
   const open = d.commitments.filter((c) => c.status === "Proposed" || c.status === "In Negotiation");
@@ -40,6 +40,13 @@ function Teams() {
       <PageHeader
         title="Teams & Capacity"
         description={`Capacity is finite and managed per team, as a share of the quarter. ${periodName(d, periodId)}. A new priority does not create new capacity.`}
+        actions={
+          isLeadership ? (
+            <Button size="sm" onClick={() => setDialog("team")}>
+              Add team
+            </Button>
+          ) : null
+        }
       />
       <Section title="Capacity by team" action={<CapacityLegend />}>
         <Panel className="overflow-x-auto">
@@ -81,6 +88,7 @@ function Teams() {
               })}
             </tbody>
           </table>
+          {d.teams.length ? null : <Empty>No teams yet. Add the teams that will contribute to your tactics, with the share of each quarter they have for strategic work.</Empty>}
         </Panel>
       </Section>
 
@@ -157,7 +165,7 @@ function Teams() {
           </Panel>
         </Section>
       ) : (
-        <p className="mt-6 text-sm text-muted-foreground">Select a team to see every tactic it contributes to.</p>
+        d.teams.length ? <p className="mt-6 text-sm text-muted-foreground">Select a team to see every tactic it contributes to.</p> : null
       )}
 
       <Section className="mt-10" title="Catchball in progress" hint="Proposed contributions that teams and leadership are still negotiating. None of these is a commitment yet.">
@@ -182,6 +190,7 @@ function Teams() {
           )}
         </Panel>
       </Section>
+      {dialog === "team" ? <TeamDialog onClose={() => setDialog(null)} onCreated={pick} /> : null}
       {dialog === "capacity" && team ? <CapacityDialog teamId={team.id} periodId={periodId} onClose={() => setDialog(null)} /> : null}
       {dialog && typeof dialog === "object" ? (
         <AllocationDialog commitment={dialog} onClose={() => setDialog(null)} onDecision={(id) => void go({ to: "/decisions", search: { d: id } })} />

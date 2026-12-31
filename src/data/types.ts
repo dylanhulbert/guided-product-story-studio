@@ -46,6 +46,8 @@ export interface Organization {
   id: ID;
   name: string;
   vision: string;
+  /** True for the sample organization people explore before setting up their own. */
+  example: boolean;
 }
 export interface User {
   id: ID;

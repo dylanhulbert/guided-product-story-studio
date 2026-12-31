@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   addObservation,
+  addTeam,
   proposeAllocationChange,
   requestContribution,
   saveMeasure,
@@ -15,6 +16,7 @@ import {
   saveTactic,
   saveTeamCapacity,
   saveWorkItem,
+  startOwnOrganization,
 } from "@/data/actions";
 import { capacity, currentValue, periodName, sortedObjectives, sortedTactics, tacticTitle, teamName } from "@/data/logic";
 import { useCurrentUser, useData } from "@/data/store";
@@ -527,6 +529,81 @@ export function WorkItemDialog({ item, onClose }: { item: WorkItem | null; onClo
         </Field>
         <Field label="Status">
           <Pick label="Status" className="w-full" value={f.status} onChange={(v) => setF({ ...f, status: v as WorkStatus })} options={WORK_STATUSES.map((s) => ({ value: s, label: s }))} />
+        </Field>
+      </div>
+    </Modal>
+  );
+}
+
+export function TeamDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: (teamId: string) => void }) {
+  const [f, setF] = useState({ name: "", description: "", leaderName: "", leaderTitle: "", operational: 50, reserve: 10, obligations: "" });
+  return (
+    <Modal
+      title="Add team"
+      description="A team's capacity is finite. Strategic capacity is what remains after operational obligations and the reserve."
+      submitLabel="Add team"
+      onClose={onClose}
+      disabled={!f.name.trim() || !f.leaderName.trim() || f.operational + f.reserve > 100}
+      onSubmit={() => {
+        const id = addTeam({ ...f, name: f.name.trim(), leaderName: f.leaderName.trim(), leaderTitle: f.leaderTitle.trim() || "Team lead" });
+        toast.success("Team added");
+        onCreated?.(id);
+        onClose();
+      }}
+    >
+      <Field label="Team name">
+        <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      </Field>
+      <Field label="What the team does">
+        <Textarea rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Team lead">
+          <Input value={f.leaderName} onChange={(e) => setF({ ...f, leaderName: e.target.value })} />
+        </Field>
+        <Field label="Team lead's title">
+          <Input value={f.leaderTitle} onChange={(e) => setF({ ...f, leaderTitle: e.target.value })} />
+        </Field>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Operational (%)">
+          <Num label="Operational obligations" value={f.operational} onChange={(n) => setF({ ...f, operational: n })} />
+        </Field>
+        <Field label="Reserve (%)">
+          <Num label="Contingency reserve" value={f.reserve} onChange={(n) => setF({ ...f, reserve: n })} />
+        </Field>
+      </div>
+      <Field label="Existing operational obligations">
+        <Textarea rows={2} value={f.obligations} onChange={(e) => setF({ ...f, obligations: e.target.value })} />
+      </Field>
+    </Modal>
+  );
+}
+
+export function StartDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const [f, setF] = useState({ organization: "", person: "", title: "" });
+  return (
+    <Modal
+      title="Start your own organization"
+      description="You begin with an empty plan: add your objectives, teams and their capacity, then your tactics. The example stays available to come back to."
+      submitLabel="Create organization"
+      onClose={onClose}
+      disabled={!f.organization.trim() || !f.person.trim()}
+      onSubmit={() => {
+        startOwnOrganization({ organization: f.organization.trim(), person: f.person.trim(), title: f.title.trim() || "Leadership" });
+        onCreated();
+        onClose();
+      }}
+    >
+      <Field label="Organization name">
+        <Input value={f.organization} onChange={(e) => setF({ ...f, organization: e.target.value })} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Your name">
+          <Input value={f.person} onChange={(e) => setF({ ...f, person: e.target.value })} />
+        </Field>
+        <Field label="Your title">
+          <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         </Field>
       </div>
     </Modal>

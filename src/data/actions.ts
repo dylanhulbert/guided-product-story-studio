@@ -13,8 +13,8 @@ import {
   syncTacticStatuses,
   teamName,
 } from "./logic";
-import { DEMO_TACTIC_TITLE } from "./seed";
-import { getData, mutate, replaceData, resetData } from "./store";
+import { createBlank, DEMO_TACTIC_TITLE } from "./seed";
+import { createOwnWorkspace, getData, mutate, replaceData, resetData } from "./store";
 import type {
   AppData,
   Commitment,
@@ -556,6 +556,32 @@ export function saveTeamCapacity(input: TeamCapacity) {
     if (existing) Object.assign(existing, input);
     else d.teamCapacities.push(input);
   });
+}
+export interface TeamInput {
+  name: string;
+  description: string;
+  leaderName: string;
+  leaderTitle: string;
+  operational: number;
+  reserve: number;
+  obligations: string;
+}
+/** Adds a team with its lead and a capacity baseline for every planning period. */
+export function addTeam(input: TeamInput): ID {
+  const teamId = uid("tm");
+  mutate((d) => {
+    const leaderId = uid("u");
+    d.users.push({ id: leaderId, name: input.leaderName, title: input.leaderTitle, role: "team_lead", teamId });
+    d.teams.push({ id: teamId, name: input.name, leaderId, description: input.description });
+    for (const p of d.periods) {
+      d.teamCapacities.push({ teamId, periodId: p.id, total: 100, operational: input.operational, reserve: input.reserve, obligations: input.obligations });
+    }
+  });
+  return teamId;
+}
+/** Sets up the person's own, empty organization and opens it. The example stays available. */
+export function startOwnOrganization(input: { organization: string; person: string; title: string }) {
+  createOwnWorkspace(createBlank(input, new Date()));
 }
 export function updateOrganization(name: string, vision: string) {
   mutate((d) => {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { resetDemo, updateOrganization } from "@/data/actions";
-import { teamName, userName } from "@/data/logic";
+import { personas as seats, teamName, userName } from "@/data/logic";
 import { setSession, useData, useStore } from "@/data/store";
 import { pageHead } from "@/lib/head";
 
@@ -25,7 +25,7 @@ function SettingsPage() {
   const [name, setName] = useState(org?.name ?? "");
   const [vision, setVision] = useState(org?.vision ?? "");
   const [editing, setEditing] = useState<string | null>(null);
-  const personas = d.users.filter((u) => u.role === "team_lead" || u.id === "u_elena");
+  const personas = seats(d);
 
   return (
     <>
@@ -135,7 +135,8 @@ function SettingsPage() {
           </Panel>
         </Section>
 
-        <Section title="Sample data" hint="Changes are saved in this browser. Resetting restores Meridian Global to its starting state so the demonstration can be run again.">
+        {org?.example ? (
+        <Section title="Example data" hint="This is the example organization. Changes are saved in this browser. Resetting restores it to its starting state so the demonstration can be run again.">
           <Panel className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <p className="text-sm text-muted-foreground">
               {d.tactics.length} tactics · {d.commitments.length} commitments · {d.workItems.length} work items · {d.decisions.length} decisions
@@ -145,14 +146,17 @@ function SettingsPage() {
               variant="outline"
               onClick={() => {
                 resetDemo();
-                toast.success("Sample data reset");
+                toast.success("Example reset");
                 void navigate({ to: "/" });
               }}
             >
-              Reset demonstration
+              Reset example
             </Button>
           </Panel>
         </Section>
+        ) : (
+          <p className="text-sm text-muted-foreground">Your organization is saved in this browser.</p>
+        )}
       </div>
       {editing ? <CapacityDialog teamId={editing} periodId={session.periodId} onClose={() => setEditing(null)} /> : null}
     </>

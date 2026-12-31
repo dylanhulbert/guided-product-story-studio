@@ -36,4 +36,5 @@ use the editor.
 - Business rules are pure functions in `src/data/logic.ts` (capacity, ranking, scenario preview and apply), covered by `src/test/logic.test.ts`. Capacity is always derived from commitments, never stored. Why: the same code previews a scenario and applies an approved decision.
 - Changes to committed work (priority, allocation, new tactics) create a Decision and apply only through `approveDecision`. Why: plans must not change while scenarios are being evaluated.
 - Saved state loads in the browser after first render (`hydrate()` in the app shell); pages render only once `ready`. Why: avoids server/browser mismatches with browser storage.
+- The example organization and a person's own organization are separate workspaces behind the same `Repository` (`load`/`save` take a workspace id); only the example can be reset. Why: sample data must never mix with, or overwrite, real plans.
 - Filters, tabs and the selected decision live in URL search params via `src/lib/search.ts`.

@@ -9,6 +9,7 @@ import {
   ListOrdered,
   Moon,
   PlayCircle,
+  Plus,
   Scale,
   Settings,
   Sun,
@@ -48,11 +49,12 @@ import {
 } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { findDemo, generateScenarios, resetDemo, simulateCatchball, startDemo } from "@/data/actions";
-import { byId, conflicts, teamName } from "@/data/logic";
-import { hydrate, select, setSession, useCurrentUser, useStore } from "@/data/store";
+import { byId, conflicts, personas as seats, teamName } from "@/data/logic";
+import { hydrate, openWorkspace, select, setSession, useCurrentUser, useStore } from "@/data/store";
 import { cn } from "@/lib/utils";
 
 import { DetailPanel } from "./detail";
+import { StartDialog } from "./forms";
 import { Pick } from "./ui";
 
 const NAV = [
@@ -78,8 +80,15 @@ export function Logo({ className }: { className?: string | undefined }) {
   );
 }
 
-function AppSidebar({ onDemo }: { onDemo: () => void }) {
+function AppSidebar({ onDemo, onStart, ownName }: { onDemo: () => void; onStart: () => void; ownName: string | null }) {
   const { data } = useStore();
+  const navigate = useNavigate();
+  const { isExample } = useCurrentUser();
+  const open_ = (workspace: "example" | "own") => {
+    openWorkspace(workspace);
+    setOpenMobile(false);
+    void navigate({ to: "/" });
+  };
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const open = data.decisions.filter((d) => d.status === "In Review").length;
@@ -105,16 +114,28 @@ function AppSidebar({ onDemo }: { onDemo: () => void }) {
               <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Organizations</DropdownMenuLabel>
-            {data.organizations.map((o) => (
-              <DropdownMenuItem key={o.id} className="justify-between">
-                {o.name}
-                <Check className="size-3.5" />
+            <DropdownMenuItem className="justify-between" onSelect={() => open_("example")}>
+              <span>
+                Example organization <span className="text-xs text-muted-foreground">· sample data</span>
+              </span>
+              {isExample ? <Check className="size-3.5" /> : null}
+            </DropdownMenuItem>
+            {ownName ? (
+              <DropdownMenuItem className="justify-between" onSelect={() => open_("own")}>
+                <span className="truncate">{ownName}</span>
+                {isExample ? null : <Check className="size-3.5" />}
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">This version works with one sample organization.</DropdownMenuLabel>
+            ) : (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={onStart}>
+                  <Plus className="size-4" />
+                  Start your own organization
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarHeader>
@@ -140,16 +161,23 @@ function AppSidebar({ onDemo }: { onDemo: () => void }) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Guided demonstration"
-              onClick={() => {
-                setOpenMobile(false);
-                onDemo();
-              }}
-            >
-              <PlayCircle />
-              <span>Guided demonstration</span>
-            </SidebarMenuButton>
+            {isExample ? (
+              <SidebarMenuButton
+                tooltip="Guided demonstration"
+                onClick={() => {
+                  setOpenMobile(false);
+                  onDemo();
+                }}
+              >
+                <PlayCircle />
+                <span>Guided demonstration</span>
+              </SidebarMenuButton>
+            ) : (
+              <SidebarMenuButton tooltip="Open the example" onClick={() => open_("example")}>
+                <PlayCircle />
+                <span>Open the example</span>
+              </SidebarMenuButton>
+            )}
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
@@ -161,7 +189,7 @@ function AppSidebar({ onDemo }: { onDemo: () => void }) {
 function Header() {
   const { data, session } = useStore();
   const { user } = useCurrentUser();
-  const personas = data.users.filter((u) => u.role === "team_lead" || u.id === "u_elena");
+  const personas = seats(data);
   const initials = (user?.name ?? "")
     .split(" ")
     .map((p) => p[0])
@@ -304,7 +332,7 @@ function DemoGuide({ onClose }: { onClose: () => void }) {
               Compare scenarios
             </Button>
             {!isLeadership ? (
-              <Button size="sm" variant="outline" onClick={() => setSession({ userId: "u_elena" })}>
+              <Button size="sm" variant="outline" onClick={() => setSession({ userId: seats(data)[0]?.id ?? "" })}>
                 Switch to leadership
               </Button>
             ) : null}
@@ -377,22 +405,69 @@ function DemoGuide({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Marks the example organization as sample data and offers the way out of it. */
+function ExampleBanner({ onDemo, onStart, ownName }: { onDemo: () => void; onStart: () => void; ownName: string | null }) {
+  const navigate = useNavigate();
+  return (
+    <div role="region" aria-label="Example organization" className="border-b bg-accent/50 px-4 py-2.5 sm:px-8">
+      <div className="mx-auto grid w-full max-w-[1400px] gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
+        <p className="min-w-0 text-xs leading-relaxed text-muted-foreground">
+          <span className="font-medium text-foreground">Example organization.</span> Everything here is sample data for exploring how Leveler Ops works. Change anything you like.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="xs" variant="outline" onClick={onDemo}>
+            Guided demonstration
+          </Button>
+          {ownName ? (
+            <Button
+              size="xs"
+              onClick={() => {
+                openWorkspace("own");
+                void navigate({ to: "/" });
+              }}
+            >
+              Open {ownName}
+            </Button>
+          ) : (
+            <Button size="xs" onClick={onStart}>
+              Start your own organization
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { ready, session } = useStore();
+  const { ready, session, ownName } = useStore();
+  const navigate = useNavigate();
   const [demo, setDemo] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const isExample = session.workspace === "example";
   useEffect(() => hydrate(), []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", session.theme === "dark");
   }, [session.theme]);
   return (
     <SidebarProvider>
-      <AppSidebar onDemo={() => setDemo((v) => !v)} />
+      <AppSidebar onDemo={() => setDemo((v) => !v)} onStart={() => setStarting(true)} ownName={ownName} />
       <SidebarInset className="min-w-0">
         <Header />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8">{ready ? children : <div className="h-64 animate-pulse rounded-md bg-muted" />}</main>
+        {ready && isExample ? <ExampleBanner onDemo={() => setDemo(true)} onStart={() => setStarting(true)} ownName={ownName} /> : null}
+        <main key={session.workspace} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8">{ready ? children : <div className="h-64 animate-pulse rounded-md bg-muted" />}</main>
       </SidebarInset>
       {ready ? <DetailPanel /> : null}
-      {demo && ready ? <DemoGuide onClose={() => setDemo(false)} /> : null}
+      {demo && ready && isExample ? <DemoGuide onClose={() => setDemo(false)} /> : null}
+      {starting ? (
+        <StartDialog
+          onClose={() => setStarting(false)}
+          onCreated={() => {
+            setDemo(false);
+            void navigate({ to: "/" });
+          }}
+        />
+      ) : null}
       <Toaster position="bottom-left" />
     </SidebarProvider>
   );

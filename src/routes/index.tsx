@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 
 import { CapacityBar, CapacityLabel, CapacityLegend, Empty, Meter, Open, PageHeader, Panel, pct, Section, Status } from "@/components/app/ui";
 import {
@@ -19,7 +20,7 @@ import type { AppData, ID } from "@/data/types";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/")({
-  head: () => pageHead("Overview", "Strategic objectives, team capacity and decisions awaiting attention at Meridian Global."),
+  head: () => pageHead("Overview", "Strategic objectives, team capacity and decisions awaiting attention across the organization."),
   component: Overview,
 });
 
@@ -55,6 +56,39 @@ function DecisionList({ d, ids }: { d: AppData; ids: ID[] }) {
   );
 }
 
+/** Shown in a person's own organization until the basics of a plan are in place. */
+function GettingStarted({ d }: { d: AppData }) {
+  const steps = [
+    { done: !!d.organizations[0]?.vision, to: "/settings", label: "Describe your vision", hint: "One or two sentences on where the organization is heading." },
+    { done: d.objectives.length > 0 && d.measures.length > 0, to: "/strategy", label: "Add strategic objectives and their measures", hint: "What you are trying to achieve, and how you will know." },
+    { done: d.teams.length > 0, to: "/teams", label: "Add teams and their capacity", hint: "How much of each quarter every team has for strategic work." },
+    { done: d.tactics.length > 0, to: "/tactics", label: "Add and rank tactics", hint: "The approaches you believe will achieve the objectives, in priority order." },
+    { done: d.commitments.length > 0, to: "/tactics", label: "Ask teams for contributions", hint: "Open a tactic and request a contribution. Teams accept, counter or decline." },
+  ] as const;
+  if (steps.every((s) => s.done)) return null;
+  return (
+    <Section title="Getting started" hint={`${steps.filter((s) => s.done).length} of ${steps.length} done`} className="mb-10">
+      <Panel>
+        <ol className="divide-y">
+          {steps.map((s, i) => (
+            <li key={s.label} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-3 px-4 py-3">
+              <span className={`mt-0.5 grid size-5 place-items-center rounded-full border text-[10px] tabular ${s.done ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+                {s.done ? <Check className="size-3" /> : i + 1}
+              </span>
+              <div className="min-w-0">
+                <Link to={s.to} className={`text-sm font-medium underline-offset-4 hover:text-primary hover:underline ${s.done ? "text-muted-foreground" : ""}`}>
+                  {s.label}
+                </Link>
+                <p className="mt-0.5 text-xs text-muted-foreground">{s.hint}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Panel>
+    </Section>
+  );
+}
+
 function Overview() {
   const { isLeadership, teamId } = useCurrentUser();
   return isLeadership || !teamId ? <LeadershipOverview /> : <TeamOverview teamId={teamId} />;
@@ -72,7 +106,8 @@ function LeadershipOverview() {
   const deps = d.dependencies.filter((x) => x.kind === "tactic");
   return (
     <>
-      <PageHeader title="Overview" description={d.organizations[0]?.vision} />
+      <PageHeader title="Overview" description={d.organizations[0]?.vision || d.organizations[0]?.name} />
+      {d.organizations[0]?.example ? null : <GettingStarted d={d} />}
       <div className="mb-10 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
         <Stat label="Objectives on track" value={`${objectives.filter((o) => o.status === "On Track" || o.status === "Achieved").length} of ${objectives.length}`} />
         <Stat label="Tactics committed" value={`${tactics.filter((t) => t.commitmentStatus === "Committed").length} of ${tactics.length}`} note={periodName(d, periodId)} />
@@ -103,6 +138,7 @@ function LeadershipOverview() {
                 </div>
               );
             })}
+            {objectives.length ? null : <Empty>No strategic objectives yet.</Empty>}
           </Panel>
         </Section>
         <Section title="Organizational capacity" hint={periodName(d, periodId)} action={<Link to="/teams" className="text-xs text-primary hover:underline">Teams &amp; capacity</Link>}>
@@ -118,9 +154,13 @@ function LeadershipOverview() {
                 <CapacityBar cap={cap} />
               </div>
             ))}
-            <div className="px-4 py-3">
-              <CapacityLegend />
-            </div>
+            {caps.length ? (
+              <div className="px-4 py-3">
+                <CapacityLegend />
+              </div>
+            ) : (
+              <Empty>No teams yet.</Empty>
+            )}
           </Panel>
         </Section>
         <Section title="Decisions awaiting leadership">
@@ -159,6 +199,7 @@ function LeadershipOverview() {
                 </li>
               ))}
             </ul>
+            {deps.length ? null : <Empty>No dependencies between tactics recorded.</Empty>}
           </Panel>
         </Section>
       </div>

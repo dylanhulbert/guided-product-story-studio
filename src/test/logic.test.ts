@@ -6,17 +6,22 @@ import {
   proposeAllocationChange,
   requestReorder,
   respondToCommitment,
+  addTeam,
   simulateCatchball,
   startDemo,
+  startOwnOrganization,
 } from "@/data/actions";
 import { byId, capacity, conflicts, objectiveProgress, previewScenario, sortedTactics } from "@/data/logic";
 import { createSeed } from "@/data/seed";
-import { getData, replaceData } from "@/data/store";
+import { getData, getSession, openWorkspace, replaceData } from "@/data/store";
 
 const Q1 = "p_q1_27";
 const titles = () => sortedTactics(getData()).map((t) => t.title);
 
-beforeEach(() => replaceData(createSeed()));
+beforeEach(() => {
+  openWorkspace("example");
+  replaceData(createSeed());
+});
 
 describe("capacity", () => {
   it("is derived from commitments: Engineering is fully committed, Data & Analytics has room", () => {
@@ -117,5 +122,31 @@ describe("outcomes", () => {
     const p = objectiveProgress(d, "o1");
     expect(p.activity).toBe(1);
     expect(p.outcome).toBeLessThan(0.5);
+  });
+});
+
+describe("starting your own organization", () => {
+  it("opens an empty organization with the person as leadership and leaves the example intact", () => {
+    startOwnOrganization({ organization: "Harbor Clinic", person: "Dana Reyes", title: "Director" });
+    const own = getData();
+    expect(getSession().workspace).toBe("own");
+    expect(own.organizations[0]).toMatchObject({ name: "Harbor Clinic", example: false });
+    expect(own.users).toEqual([expect.objectContaining({ name: "Dana Reyes", role: "leadership" })]);
+    expect([own.objectives, own.tactics, own.teams, own.commitments, own.decisions].every((l) => l.length === 0)).toBe(true);
+    expect(own.periods).toHaveLength(4);
+    expect(own.periods.filter((p) => p.state === "current")).toHaveLength(1);
+
+    openWorkspace("example");
+    expect(getData().organizations[0]?.example).toBe(true);
+    expect(getData().tactics).toHaveLength(8);
+    openWorkspace("own");
+    expect(getData().organizations[0]?.name).toBe("Harbor Clinic");
+  });
+
+  it("gives a new team finite capacity in every planning period", () => {
+    startOwnOrganization({ organization: "Harbor Clinic", person: "Dana Reyes", title: "Director" });
+    const teamId = addTeam({ name: "Front Desk", description: "", leaderName: "Sam Ito", leaderTitle: "Lead", operational: 60, reserve: 10, obligations: "Patient scheduling" });
+    const d = getData();
+    for (const p of d.periods) expect(capacity(d, teamId, p.id)).toMatchObject({ operational: 60, reserve: 10, committed: 0, remaining: 30 });
   });
 });
