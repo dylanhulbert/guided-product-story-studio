@@ -7,6 +7,12 @@ Shared hosting cannot run it.
 The app has no database and needs no secrets today: every plan is saved in the
 visitor's browser. The server only renders pages and serves files.
 
+**Current state of `app.levelerops.com`** (checked 2026-12-31): the address resolves to
+the DreamHost VPS over IPv4 and the server answers on port 80, but it is still serving
+DreamHost's "Node.js Platform Ready" sample app, not Leveler Ops. Port 443 is closed, so
+there is no HTTPS yet. Two DNS records still point at Lovable and need removing — see
+step 5.
+
 ## 1. Build
 
 Use Node.js 22 or 24. On your own computer (or on the server), from the project folder:
@@ -36,55 +42,45 @@ Copy `.output/` to the server, for example to `~/levelerops/.output`:
 rsync -az --delete .output/ USER@SERVER:levelerops/.output/
 ```
 
-## 3. Run it — Managed VPS or Dedicated (DreamHost panel)
+## 3. Run it — VPS created with the Node.js option (PM2 + nginx)
 
-1. Create a shell (SSH) user in the panel and log in.
-2. Install Node.js with nvm, following DreamHost's "Installing a custom version of NVM
-   and Node.js" article, then `nvm install 24`.
-3. Keep the app running across crashes and reboots with a systemd user unit, as in
-   DreamHost's "Using linger with Node.js" article:
+This is what `app.levelerops.com` runs on today: the server has Node.js, PM2 and nginx
+preinstalled, and nginx already proxies the domain to a PM2 process. Replace that sample
+process with Leveler Ops.
 
-   ```sh
-   loginctl enable-linger
-   mkdir -p ~/.config/systemd/user
-   ```
-
-   `~/.config/systemd/user/levelerops.service`:
-
-   ```ini
-   [Unit]
-   Description=Leveler Ops
-   After=network.target
-
-   [Service]
-   WorkingDirectory=/home/USER/levelerops
-   ExecStart=/home/USER/.nvm/versions/node/v24.X.Y/bin/node .output/server/index.mjs
-   Environment=NODE_ENV=production
-   Environment=HOST=0.0.0.0
-   Environment=PORT=8080
-   Restart=on-failure
-
-   [Install]
-   WantedBy=default.target
-   ```
+1. Find the port the sample is using, so nginx keeps working without a config change:
 
    ```sh
-   systemctl --user enable --now levelerops
-   systemctl --user status levelerops
+   pm2 list
+   pm2 describe sample | grep -i -E "script|port|cwd"
    ```
 
-4. In the panel, add `app.levelerops.com` as a site on this server, add a free
-   Let's Encrypt certificate, then set up a **Proxy Server** (Servers & Usage) that
-   forwards `app.levelerops.com` to port `8080`. DreamHost only forwards to ports
-   8000–65535 bound to all hosts, which is why `HOST=0.0.0.0` is set above.
-5. Open `https://app.levelerops.com` and check that pages, styles and the icon load.
-   DreamHost notes that static files can misbehave behind its proxy; here the app
-   serves its own files through the same port, so check this once after setup.
+2. Stop and remove the sample, then start Leveler Ops on the same port:
 
-## 3 (alternative). Run it — unmanaged VPS with root access
+   ```sh
+   pm2 delete sample
+   cd ~/levelerops
+   PORT=3000 HOST=0.0.0.0 NODE_ENV=production \
+     pm2 start .output/server/index.mjs --name levelerops
+   pm2 save
+   pm2 status
+   ```
+
+   Keep `HOST=0.0.0.0` so nginx can reach the process. Use the port from step 1 in place
+   of `3000` if the sample used a different one.
+
+3. Add a free Let's Encrypt certificate for `app.levelerops.com` in the DreamHost panel
+   and make sure the site serves HTTPS. Port 443 is closed right now, so the app is only
+   reachable over plain HTTP until this is done.
+
+4. Open `https://app.levelerops.com` and check that pages, styles and the icon load.
+   DreamHost notes that static files can misbehave behind its proxy; here the app serves
+   its own files through the same port, so check this once after setup.
+
+## 3 (alternative). Run it — unmanaged VPS without the Node.js option
 
 DreamHost's "How To Run Node.js on a VPS" guide covers this stack: Node 24, systemd
-or PM2, NGINX and Let's Encrypt. Use the same service file as above (as a system
+or PM2, NGINX and Let's Encrypt. Use the same service file as below (as a system
 unit, with `HOST=127.0.0.1`), and proxy the site to it:
 
 ```nginx
@@ -104,18 +100,64 @@ server {
 
 Then `certbot --nginx -d app.levelerops.com`.
 
-## 4. Point the address at DreamHost
+On Managed VPS or Dedicated servers you cannot bind the app to ports 80 or 443 directly;
+add a **Proxy Server** in the DreamHost panel that forwards `app.levelerops.com` to your
+app's port. DreamHost only forwards to ports 8000–65535 bound to all hosts, which is why
+`HOST=0.0.0.0` is set above.
 
-`app.levelerops.com` currently has records pointing at Lovable. Once the site works
-on DreamHost, replace that A record with the DreamHost server's address (adding the
-site in the DreamHost panel does this when DreamHost manages the DNS) and remove the
-Lovable ownership TXT record. Remove the domain from the Lovable project's Domains
-settings so the two do not compete.
+## 4. Keep it running across reboots
 
-## 5. Updating
+With PM2:
+
+```sh
+pm2 startup      # follow the one command it prints
+pm2 save
+```
+
+With systemd instead, `~/.config/systemd/user/levelerops.service`:
+
+```ini
+[Unit]
+Description=Leveler Ops
+After=network.target
+
+[Service]
+WorkingDirectory=/home/USER/levelerops
+ExecStart=/home/USER/.nvm/versions/node/v24.X.Y/bin/node .output/server/index.mjs
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=8080
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+```sh
+loginctl enable-linger
+systemctl --user enable --now levelerops
+systemctl --user status levelerops
+```
+
+## 5. Finish the DNS cutover
+
+The domain's nameservers are already DreamHost's, and the IPv4 address points at the VPS.
+Two records still point at Lovable and must go, at DreamHost's DNS settings for
+`levelerops.com`:
+
+- **AAAA `app` → `2a07:8240::201`** — this is Lovable's address. Visitors on IPv6 are
+  sent to Lovable instead of the VPS and get an error page. Delete it, or replace it with
+  the VPS's IPv6 address if it has one.
+- **TXT `lovable_verify=925ed83e5d6507ed8b9a8d37f597dc648de21dc9d5927b3b7d33666e2681e7c3`**
+  — Lovable's ownership proof. Delete it once the app works on DreamHost.
+
+Then remove `app.levelerops.com` from this project's **Settings → Domains** so Lovable
+stops trying to serve it.
+
+## 6. Updating
 
 Pull the latest code from Git, run `bun run build:node`, upload `.output/` again, and
-`systemctl --user restart levelerops`.
+`pm2 restart levelerops`.
 
 ## Notes
 
