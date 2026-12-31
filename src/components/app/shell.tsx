@@ -99,8 +99,8 @@ function AppSidebar({ onDemo, onStart, ownName }: { onDemo: () => void; onStart:
         <div className="flex items-center gap-2.5 px-1 py-1.5">
           <Logo />
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold leading-tight">Leveler Ops</p>
-            <p className="truncate text-[11px] text-muted-foreground">From strategy to the work that matters</p>
+            <p className="truncate text-xl font-semibold tracking-tight leading-tight">Leveler Ops</p>
+            <p className="truncate text-[11px] text-sidebar-foreground/75">From strategy to the work that matters</p>
           </div>
         </div>
         <DropdownMenu>
@@ -108,10 +108,10 @@ function AppSidebar({ onDemo, onStart, ownName }: { onDemo: () => void; onStart:
             <button
               type="button"
               aria-label="Organization"
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-left text-sm group-data-[collapsible=icon]:hidden"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-sidebar-border bg-sidebar-accent/40 px-2.5 py-2 text-left text-sm group-data-[collapsible=icon]:hidden"
             >
               <span className="truncate">{org?.name}</span>
-              <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+              <ChevronsUpDown className="size-3.5 shrink-0 text-sidebar-foreground/75" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64">
@@ -145,7 +145,7 @@ function AppSidebar({ onDemo, onStart, ownName }: { onDemo: () => void; onStart:
             <SidebarMenu>
               {NAV.map((item) => (
                 <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild isActive={pathname === item.to} tooltip={item.label}>
+                  <SidebarMenuButton asChild isActive={pathname === item.to} tooltip={item.label} className="h-10">
                     <Link to={item.to} onClick={() => setOpenMobile(false)}>
                       <item.icon />
                       <span>{item.label}</span>
@@ -409,7 +409,7 @@ function DemoGuide({ onClose }: { onClose: () => void }) {
 function ExampleBanner({ onDemo, onStart, ownName }: { onDemo: () => void; onStart: () => void; ownName: string | null }) {
   const navigate = useNavigate();
   return (
-    <div role="region" aria-label="Example organization" className="border-b bg-accent/50 px-4 py-2.5 sm:px-8">
+    <div role="region" aria-label="Example organization" className="border-b bg-secondary px-4 py-3 sm:px-8">
       <div className="mx-auto grid w-full max-w-[1400px] gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
         <p className="min-w-0 text-xs leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground">Example organization.</span> Everything here is sample data for exploring how Leveler Ops works. Change anything you like.
