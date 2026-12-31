@@ -2,4 +2,4 @@
 
 - [x] Demo-first start: industry-neutral, clearly labeled example organization, plus "Start your own organization" with an empty workspace
 - [x] Node build and DreamHost deployment steps (`docs/deploy-dreamhost.md`)
-- [ ] https://go.levelerops.com on DreamHost: configure the new hostname and DNS on the VPS, deploy the build under PM2, and add its HTTPS certificate. Waiting on DreamHost setup and deployment; the new address has not been verified. Remove the previous app.levelerops.com connection from this project's Domains settings.
+- [ ] https://go.levelerops.com on DreamHost: the address resolves to the VPS and HTTPS already works, but the server still shows DreamHost's sample page. Upload the build (ready-to-run `leveler-ops-dreamhost.zip` in Lovable's Files) and swap the sample process for it under PM2. Remove the previous app.levelerops.com connection from this project's Domains settings.

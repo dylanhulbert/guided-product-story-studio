@@ -8,15 +8,21 @@ The app has no database and needs no secrets today: every plan is saved in the
 visitor's browser. The server only renders pages and serves files.
 
 **Deployment target: `https://go.levelerops.com`** (replaces `app.levelerops.com`).
-DNS, HTTPS and deployment for the new address have not been checked yet.
 
-**Previous address `app.levelerops.com`** (checked earlier on 2026-12-31): the address now resolves
-only to the DreamHost VPS — the IPv6 (AAAA) record and the `lovable_verify` TXT record that
-pointed at Lovable have been deleted. The server answers on port 80 but is still serving
-DreamHost's "Node.js Platform Ready" sample app, not Leveler Ops. Port 443 is closed, so
-there is no HTTPS yet.
+Checked on 2026-12-31: `go.levelerops.com` resolves to the DreamHost VPS
+(`208.113.219.68`), plain HTTP redirects to HTTPS, and HTTPS already has a working
+certificate — but the page it serves is still DreamHost's "Node.js Platform Ready"
+sample app, not Leveler Ops. The only remaining step is replacing that sample process
+with the build. `app.levelerops.com` no longer resolves.
+
+**Fastest path:** a ready-to-run build is published to Lovable's Files as
+`leveler-ops-dreamhost.zip`. Unzip it, upload the `.output` folder, and skip straight
+to step 3.
 
 ## 1. Build
+
+Skip this step if you downloaded `leveler-ops-dreamhost.zip` — it already contains
+the finished `.output/` folder.
 
 Use Node.js 22 or 24. On your own computer (or on the server), from the project folder:
 
