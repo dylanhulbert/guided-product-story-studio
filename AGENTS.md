@@ -38,3 +38,4 @@ use the editor.
 - Saved state loads in the browser after first render (`hydrate()` in the app shell); pages render only once `ready`. Why: avoids server/browser mismatches with browser storage.
 - The example organization and a person's own organization are separate workspaces behind the same `Repository` (`load`/`save` take a workspace id); only the example can be reset. Why: sample data must never mix with, or overwrite, real plans.
 - Filters, tabs and the selected decision live in URL search params via `src/lib/search.ts`.
+- Production hosting is a Node server at DreamHost: `bun run build:node` (NITRO_PRESET=node-server, run outside Lovable) then `node .output/server/index.mjs`; steps in `docs/deploy-dreamhost.md`. Server code must run on both Node and Lovable's Worker runtime. Why: the owner self-hosts for cost while still building and previewing in Lovable.
