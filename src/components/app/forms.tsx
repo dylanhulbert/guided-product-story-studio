@@ -75,10 +75,11 @@ export function Modal({ title, description, onClose, onSubmit, submitLabel = "Sa
   );
 }
 
-export function Num({ value, onChange, label, min = 0, max = 100, step = 1 }: { value: number; onChange: (n: number) => void; label: string; min?: number; max?: number; step?: number }) {
+export function Num({ value, onChange, label, min = 0, max = 100, step = 1, id }: { value: number; onChange: (n: number) => void; label: string; min?: number; max?: number; step?: number; id?: string | undefined }) {
   return (
     <Input
       type="number"
+      id={id}
       aria-label={label}
       className="h-8 w-24 tabular"
       min={min}

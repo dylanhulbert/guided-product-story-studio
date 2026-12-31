@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -96,11 +96,16 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="px-4 py-6 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
+/** Labels its control: the generated id is handed to a single child input, select or textarea. */
 export function Field({ label, children, className }: { label: string; children: ReactNode; className?: string | undefined }) {
+  const id = useId();
+  const single = isValidElement(children) && typeof children.type !== "symbol";
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      {children}
+      <Label htmlFor={single ? id : undefined} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
+      {single ? cloneElement(children as ReactElement<{ id?: string }>, { id }) : children}
     </div>
   );
 }
@@ -109,7 +114,8 @@ export interface Option {
   value: string;
   label: string;
 }
-export function Pick({ value, onChange, options, label, className, placeholder }: {
+export function Pick({ value, onChange, options, label, className, placeholder, id }: {
+  id?: string | undefined;
   value: string;
   onChange: (value: string) => void;
   options: Option[];
@@ -119,7 +125,7 @@ export function Pick({ value, onChange, options, label, className, placeholder }
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className={cn("h-8 w-auto min-w-32 gap-2 text-xs", className)}>
+      <SelectTrigger id={id} aria-label={label} className={cn("h-8 w-auto min-w-32 gap-2 text-xs", className)}>
         <SelectValue placeholder={placeholder ?? label} />
       </SelectTrigger>
       <SelectContent>

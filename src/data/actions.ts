@@ -557,6 +557,12 @@ export function saveTeamCapacity(input: TeamCapacity) {
     else d.teamCapacities.push(input);
   });
 }
+export function updateOrganization(name: string, vision: string) {
+  mutate((d) => {
+    const org = d.organizations[0];
+    if (org) Object.assign(org, { name, vision });
+  });
+}
 export function addReview(notes: string, authorId: ID, periodId: ID) {
   mutate((d) => {
     d.reviews.push({ id: uid("r"), notes, authorId, periodId, date: now().slice(0, 10) });

@@ -312,7 +312,7 @@ export function applyScenario(source: AppData, decisionId: ID, scenarioId: ID, a
     d.workItems.push({
       id: `w_${c.id}`,
       commitmentId: c.id,
-      title: `Plan and start: ${tacticTitle(d, c.tacticId)}`,
+      title: `Plan and start: ${tacticTitle(d, c.tacticId)} (${teamName(d, c.teamId)})`,
       description: c.contribution,
       owner: userName(d, byId(d.teams, c.teamId)?.leaderId ?? null),
       targetDate: period ? shiftDate(period.start, 21) : at.slice(0, 10),

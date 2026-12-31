@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- All domain data is one relational model in `src/data/types.ts` (flat lists keyed by id, many-to-many as join lists). Why: it must map onto PostgreSQL tables later without reshaping.
+- Screens never write data directly: writes go through `src/data/actions.ts`, storage through the `Repository` interface in `src/data/repository.ts`. Why: swapping browser storage for a database means one new Repository, not screen changes.
+- Business rules are pure functions in `src/data/logic.ts` (capacity, ranking, scenario preview and apply), covered by `src/test/logic.test.ts`. Capacity is always derived from commitments, never stored. Why: the same code previews a scenario and applies an approved decision.
+- Changes to committed work (priority, allocation, new tactics) create a Decision and apply only through `approveDecision`. Why: plans must not change while scenarios are being evaluated.
+- Saved state loads in the browser after first render (`hydrate()` in the app shell); pages render only once `ready`. Why: avoids server/browser mismatches with browser storage.
+- Filters, tabs and the selected decision live in URL search params via `src/lib/search.ts`.
