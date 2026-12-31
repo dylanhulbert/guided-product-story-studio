@@ -7,11 +7,11 @@ Shared hosting cannot run it.
 The app has no database and needs no secrets today: every plan is saved in the
 visitor's browser. The server only renders pages and serves files.
 
-**Current state of `app.levelerops.com`** (checked 2026-12-31): the address resolves to
-the DreamHost VPS over IPv4 and the server answers on port 80, but it is still serving
+**Current state of `app.levelerops.com`** (checked 2026-12-31): the address now resolves
+only to the DreamHost VPS — the IPv6 (AAAA) record and the `lovable_verify` TXT record that
+pointed at Lovable have been deleted. The server answers on port 80 but is still serving
 DreamHost's "Node.js Platform Ready" sample app, not Leveler Ops. Port 443 is closed, so
-there is no HTTPS yet. Two DNS records still point at Lovable and need removing — see
-step 5.
+there is no HTTPS yet.
 
 ## 1. Build
 
@@ -141,18 +141,13 @@ systemctl --user status levelerops
 
 ## 5. Finish the DNS cutover
 
-The domain's nameservers are already DreamHost's, and the IPv4 address points at the VPS.
-Two records still point at Lovable and must go, at DreamHost's DNS settings for
-`levelerops.com`:
+Done: the domain's nameservers are DreamHost's, the IPv4 address points at the VPS, and the
+two records that pointed at Lovable — the **AAAA `app` → `2a07:8240::201`** and the
+**TXT `lovable_verify=…`** — have been deleted at DreamHost's DNS settings.
 
-- **AAAA `app` → `2a07:8240::201`** — this is Lovable's address. Visitors on IPv6 are
-  sent to Lovable instead of the VPS and get an error page. Delete it, or replace it with
-  the VPS's IPv6 address if it has one.
-- **TXT `lovable_verify=925ed83e5d6507ed8b9a8d37f597dc648de21dc9d5927b3b7d33666e2681e7c3`**
-  — Lovable's ownership proof. Delete it once the app works on DreamHost.
-
-Then remove `app.levelerops.com` from this project's **Settings → Domains** so Lovable
-stops trying to serve it.
+Still to do: remove `app.levelerops.com` from this project's **Settings → Domains** so
+Lovable stops trying to serve it. Until that happens the domain stays in a "setting up"
+state here and Lovable keeps looking for its own records.
 
 ## 6. Updating
 
