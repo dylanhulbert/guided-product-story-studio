@@ -7,7 +7,10 @@ Shared hosting cannot run it.
 The app has no database and needs no secrets today: every plan is saved in the
 visitor's browser. The server only renders pages and serves files.
 
-**Current state of `app.levelerops.com`** (checked 2026-12-31): the address now resolves
+**Deployment target: `https://go.levelerops.com`** (replaces `app.levelerops.com`).
+DNS, HTTPS and deployment for the new address have not been checked yet.
+
+**Previous address `app.levelerops.com`** (checked earlier on 2026-12-31): the address now resolves
 only to the DreamHost VPS — the IPv6 (AAAA) record and the `lovable_verify` TXT record that
 pointed at Lovable have been deleted. The server answers on port 80 but is still serving
 DreamHost's "Node.js Platform Ready" sample app, not Leveler Ops. Port 443 is closed, so
@@ -44,9 +47,9 @@ rsync -az --delete .output/ USER@SERVER:levelerops/.output/
 
 ## 3. Run it — VPS created with the Node.js option (PM2 + nginx)
 
-This is what `app.levelerops.com` runs on today: the server has Node.js, PM2 and nginx
-preinstalled, and nginx already proxies the domain to a PM2 process. Replace that sample
-process with Leveler Ops.
+The VPS previously checked for `app.levelerops.com` has Node.js, PM2 and nginx
+preinstalled. If reusing that VPS, configure `go.levelerops.com` to proxy to the
+Leveler Ops process and replace the sample process below.
 
 1. Find the port the sample is using, so nginx keeps working without a config change:
 
@@ -69,11 +72,11 @@ process with Leveler Ops.
    Keep `HOST=0.0.0.0` so nginx can reach the process. Use the port from step 1 in place
    of `3000` if the sample used a different one.
 
-3. Add a free Let's Encrypt certificate for `app.levelerops.com` in the DreamHost panel
-   and make sure the site serves HTTPS. Port 443 is closed right now, so the app is only
-   reachable over plain HTTP until this is done.
+3. Add a free Let's Encrypt certificate for `go.levelerops.com` in the DreamHost panel
+   and make sure the new address serves HTTPS. The previous address had no HTTPS
+   when checked; the new address needs its own certificate.
 
-4. Open `https://app.levelerops.com` and check that pages, styles and the icon load.
+4. Open `https://go.levelerops.com` and check that pages, styles and the icon load.
    DreamHost notes that static files can misbehave behind its proxy; here the app serves
    its own files through the same port, so check this once after setup.
 
@@ -85,7 +88,7 @@ unit, with `HOST=127.0.0.1`), and proxy the site to it:
 
 ```nginx
 server {
-  server_name app.levelerops.com;
+  server_name go.levelerops.com;
   gzip on;
   gzip_types text/css application/javascript application/json image/svg+xml;
 
@@ -98,10 +101,10 @@ server {
 }
 ```
 
-Then `certbot --nginx -d app.levelerops.com`.
+Then `certbot --nginx -d go.levelerops.com`.
 
 On Managed VPS or Dedicated servers you cannot bind the app to ports 80 or 443 directly;
-add a **Proxy Server** in the DreamHost panel that forwards `app.levelerops.com` to your
+add a **Proxy Server** in the DreamHost panel that forwards `go.levelerops.com` to your
 app's port. DreamHost only forwards to ports 8000–65535 bound to all hosts, which is why
 `HOST=0.0.0.0` is set above.
 
@@ -141,7 +144,11 @@ systemctl --user status levelerops
 
 ## 5. Finish the DNS cutover
 
-Done: the domain's nameservers are DreamHost's, the IPv4 address points at the VPS, and the
+For the new address, add or update the `go` DNS record at DreamHost to point to the
+VPS running Leveler Ops, and configure that hostname on the server. Verify
+`https://go.levelerops.com` after deploying and adding the certificate.
+
+Previously completed for `app.levelerops.com`: the domain's nameservers are DreamHost's, the IPv4 address points at the VPS, and the
 two records that pointed at Lovable — the **AAAA `app` → `2a07:8240::201`** and the
 **TXT `lovable_verify=…`** — have been deleted at DreamHost's DNS settings.
 
